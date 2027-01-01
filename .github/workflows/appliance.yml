@@ -65,7 +65,9 @@ jobs:
               python3-pydantic python3-yaml python3-qrcode python3-cryptography python3-jwt python3-ldap3 python3-zstandard nodejs git \
               openssl openssh-client gnupg gpgv iproute2 nftables smbclient systemd zstd >/dev/null
             useradd -m essais
-            runuser -u essais -- python3 -B -m pytest -q -p no:cacheprovider tests/unit tools/docs appliance/tests
+            runuser -u essais -- python3 -B -m pytest -q -p no:cacheprovider tests/unit tools/docs
+            # à part : ces essais ont leur propre conftest
+            runuser -u essais -- python3 -B -m pytest -q -p no:cacheprovider appliance/tests
             runuser -u essais -- python3 -B tools/i18n-check.py'
   construire:
     if: ${{ !inputs.essai }}

@@ -29,5 +29,5 @@ chmod 644 /etc/systemd/system/kassette*.service /etc/systemd/system/kassette*.pa
 printf '\nkassette \\l\n' > /etc/issue
 mkdir -p /etc/issue.d
 printf '\nInterface : https://\\4/\n\n' > /etc/issue.d/kassette.issue
-# aucun exécutable setuid ou setgid ajouté au socle
-chmod u-s,g-s /usr/lib/openssh/ssh-keysign /usr/bin/ssh-agent
+# la commande mt reste celle du socle (le paquet mt-st la détourne)
+update-alternatives --set mt "$(update-alternatives --list mt | grep gnu)"
