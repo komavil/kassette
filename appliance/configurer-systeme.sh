@@ -24,7 +24,7 @@ UNITES="$(kassette-ctl unites /etc/systemd/system)"
 systemctl enable $UNITES nftables.service kassette-agent.service kassette-bandotheque.service kassette-libraries.service mhvtl.target
 chown root:root /etc/systemd/system/kassette*
 chmod 644 /etc/systemd/system/kassette*.service /etc/systemd/system/kassette*.path /etc/systemd/system/kassette*.timer
-# bannière : le détail (adresse, empreinte, compte, code d'enrôlement) est écrit par kassette-premier ; sans numéro de version : /etc
+# bannière : le détail (adresse, empreinte, compte, code de premier accès) est écrit par kassette-premier ; sans numéro de version : /etc
 # n'est pas remplacé par la voie « services »
 printf '\nkassette \\l\n' > /etc/issue
 mkdir -p /etc/issue.d

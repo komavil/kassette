@@ -236,8 +236,8 @@ def test_ports_et_regles(ici, tmp_path):
     voie = (Path(iscsi.__file__).parent / '_vendor/ksocle/appliance/voie.py').read_text()
     assert f'PAUSE_MAX = {iscsi.REFUS_MAX} ' in voie
     nft = shutil.which('nft') or '/usr/sbin/nft'
-    if os.path.exists(nft) and subprocess.run(['unshare', '-rn', 'true'], capture_output=True).returncode == 0:
-        r = subprocess.run(['unshare', '-rn', 'sh', '-c', f'{nft} -f - && {nft} delete table inet {iscsi.TABLE}'], input=gel, capture_output=True, text=True)
+    if os.path.exists(nft) and subprocess.run(['unshare', '-rn', 'true'], capture_output=True, timeout=20).returncode == 0:
+        r = subprocess.run(['unshare', '-rn', 'sh', '-c', f'{nft} -f - && {nft} delete table inet {iscsi.TABLE}'], input=gel, capture_output=True, text=True, timeout=60)
         assert r.returncode == 0, r.stderr
 
 

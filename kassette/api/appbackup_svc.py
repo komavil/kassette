@@ -13,7 +13,7 @@ Contenu du fichier (sous data/) :
   api/tls/                certificat HTTPS et sa clé ;
   mhvtl/…                 fichiers de mhVTL (copie de contrôle, régénérés à la restauration) ;
   cartridges/<id>/<code>/… données des cartouches, seulement avec l'option « inclure les données des cartouches ».
-Exclus : images de mise à jour déposées, fichiers .kbak locaux, code d'enrôlement, clé de signature des sessions ; nom, réseau et heure
+Exclus : images de mise à jour déposées, fichiers .kbak locaux, code de premier accès, clé de signature des sessions ; nom, réseau et heure
 (configuration signée, copiée à part par l'appliance).
 
 Mot de passe de la destination et phrase de passe planifiée : appbackup-secrets.json (0600), jamais renvoyés par l'API ; le mot de passe
@@ -21,6 +21,7 @@ n'est présenté qu'à la destination pour laquelle il a été saisi."""
 from __future__ import annotations
 
 import datetime as _dt
+import errno
 import json
 import logging
 import os
@@ -59,9 +60,12 @@ def hostname() -> str:
 
 # ---------------------------------------------------------------- réglages et secrets
 
-def settings() -> dict:
+def settings(strict: bool = False) -> dict:
+    """Réglages ; fichier abîmé : ceux par défaut, ou OSError avec `strict`."""
     r = store.read_json('appbackup.json')
     if not r:
+        if strict and os.path.exists(store._path('appbackup.json')):
+            raise OSError(errno.EINVAL, 'JSON', store._path('appbackup.json'))
         return ab.reglages_defaut()
     try:
         return ab.valider_reglages(r)

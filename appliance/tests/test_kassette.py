@@ -60,6 +60,7 @@ def test_declaration():
     assert (D.nom, D.uid, D.depot, D.unites) == ('kassette', 950, 'komavil/kassette', ('kassette-agent.service',))
     table = json.loads((RACINE / 'kassette/travaux.json').read_text())
     assert {n: t.duree for n, t in D.travaux.items()} == {n: t['duree'] for n, t in table.items()}
+    assert D.intouchables == ('restauration',)
 
 
 def test_droits_du_service():

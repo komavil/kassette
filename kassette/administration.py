@@ -44,7 +44,7 @@ def appli() -> Appli:
 
 def machine_redemarree() -> bool:
     """Première ouverture depuis le démarrage de la machine (identifiant tiré par le noyau à chaque démarrage). Une relance du service
-    seul garde le code d'enrôlement affiché."""
+    seul garde le code de premier accès affiché."""
     if not os.environ.get('KASSETTE_SCEAU_SOCK'):
         return False
     with open('/proc/sys/kernel/random/boot_id') as f:
@@ -107,7 +107,7 @@ class Administration(Socle):
         self.stock.fermer()
 
     def _renouveler_code(self) -> None:
-        """Code d'enrôlement changé à chaque démarrage de la machine tant qu'aucun administrateur n'existe : celui du disque de
+        """Code de premier accès changé à chaque démarrage de la machine tant qu'aucun administrateur n'existe : celui du disque de
         données a pu être lu machine éteinte."""
         if self._renouveler and self.acces.besoin_enrolement():
             self.acces.code_enrolement(nouveau=True)

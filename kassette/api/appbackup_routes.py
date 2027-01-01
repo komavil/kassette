@@ -193,7 +193,7 @@ def restore(body: RestoreIn, request: Request, user: auth.User = Depends(auth.ne
 # ---------------------------------------------------------------- assistant de premier démarrage
 
 def _enrolement(request: Request, session: str | None):
-    """Session ouverte par le code d'enrôlement (POST /api/v1/setup/start), tant qu'aucun administrateur n'existe. Rend les
+    """Session ouverte par le code de premier accès (POST /api/v1/setup/start), tant qu'aucun administrateur n'existe. Rend les
     accès du socle, dont le frein par adresse sert aux essais de phrase de passe."""
     acces = request.app.state.socle.acces
     if not acces.besoin_enrolement():

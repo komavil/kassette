@@ -54,7 +54,7 @@ def _sante() -> None:
 
 declarer(
     nom=NOM, uid=950, depot='komavil/kassette', paquet='kassette', var_donnees='KASSETTE_STATE',
-    travaux=_travaux(), format=_format, ctl=_ctl, occupe=_occupe, sante_plus=_sante, unites=('kassette-agent.service',),
+    travaux=_travaux(), intouchables=('restauration',), format=_format, ctl=_ctl, occupe=_occupe, sante_plus=_sante, unites=('kassette-agent.service',),
     actions=('listes_comparer', 'listes_enregistrer'), op=_op, deploiement=_deploiement,
     ecarts={'soft-reboot': 'le noyau garderait les cibles iSCSI pendant que leurs services seraient arrêtés',
             'kassette-bandotheque.service': 'l\'arrêter couperait l\'export iSCSI ; laissée en marche'},

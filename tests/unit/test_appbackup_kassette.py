@@ -408,7 +408,7 @@ def test_restauration_depuis_l_assistant(env, tmp_path, monkeypatch):
     r = lancer(env)
     kbak = (env.state / 'appbackup' / r['file']).read_bytes()
     avant = empreintes(env)
-    # appliance neuve : état vide, code d'enrôlement sur la console
+    # appliance neuve : état vide, code de premier accès sur la console
     env.socle.fermer()
     for n in os.listdir(env.state):
         p = env.state / n

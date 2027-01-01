@@ -31,9 +31,9 @@ def main(argv: list[str]) -> int:
 
 
 def destination_configuration():
-    """Destination de la sauvegarde de l'application, pour la copie de la configuration signée."""
+    """Destination de la sauvegarde de l'application, pour la copie de la configuration signée ; réglages illisibles : OSError."""
     from .api import appbackup_svc
-    r = appbackup_svc.settings()
+    r = appbackup_svc.settings(strict=True)
     return appbackup_svc.destination(r) if r['destination'].get('hote') else None
 
 

@@ -1,7 +1,7 @@
 {
  "cartouches": {"fr": "opération sur les cartouches en cours", "en": "cartridge operation in progress", "duree": 3600},
  "sauvegarde": {"fr": "sauvegarde en cours", "en": "backup in progress", "duree": 86400},
- "restauration": {"fr": "restauration en cours", "en": "restore in progress", "duree": 86400},
+ "restauration": {"fr": "restauration en cours", "en": "restore in progress", "duree": 7200},
  "envoi": {"fr": "envoi d'un fichier en cours", "en": "file upload in progress", "duree": 7200},
  "systeme": {"fr": "réglage du système en cours", "en": "system setting being applied", "duree": 900}
 }
