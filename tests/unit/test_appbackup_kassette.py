@@ -347,7 +347,7 @@ class FausseDestination:
     def supprimer(self, nom):
         os.unlink(os.path.join(self.d, nom))
 
-    def recuperer(self, nom, local):
+    def recuperer(self, nom, local, maxi=None):
         shutil.copyfile(os.path.join(self.d, nom), local)
 
     def appliquer_retention(self, appli, hote, garder):
@@ -421,6 +421,15 @@ def test_restauration_depuis_l_assistant(env, tmp_path, monkeypatch):
     sess = neuf.post('/api/v1/setup/start', json={'code': code}).json()['session']
     u = neuf.post(f'/api/v1/setup/restore/upload?name={r["file"]}&session={sess}', content=kbak)
     assert u.status_code == 200, u.text
+    # phrase fausse : essai compté sur les deux routes ; phrase bonne : rien de compté
+    acces = neuf.socle.acces
+    comptes_ = []
+    vrai = acces.echec
+    monkeypatch.setattr(acces, 'echec', lambda *x, **k: (comptes_.append(k.get('essai') is not None), vrai(*x, **k))[1])
+    for route in ('preview', 'apply'):
+        x = neuf.post('/api/v1/setup/restore/' + route, json={'session': sess, 'name': r['file'], 'passphrase': 'mauvaise phrase 123'})
+        assert x.status_code == 403 and x.json()['code'] == 'phrase'
+    assert comptes_ == [True, True]
     p = neuf.post('/api/v1/setup/restore/preview', json={'session': sess, 'name': r['file'], 'passphrase': PHRASE})
     assert p.status_code == 200 and p.json()['entete']['host'] == 'kassette-01a'
     a = neuf.post('/api/v1/setup/restore/apply', json={'session': sess, 'name': r['file'], 'passphrase': PHRASE})
@@ -488,3 +497,20 @@ def test_service_autorise_netlink_pour_smbclient():
     import pathlib
     decl = (pathlib.Path(__file__).resolve().parents[2] / 'appliance' / 'kassette_socle' / '__init__.py').read_text()
     assert 'AF_NETLINK' in decl
+
+
+def test_fichiers_de_plus_de_1_mio(env, tmp_path):
+    """ksocle refuse un corps de plus de 1 Mio, sauf sur les routes déclarées : sauvegarde envoyée, fichier de configuration."""
+    peupler(env)
+    src = tmp_path / 'gros'
+    src.mkdir()
+    (src / 'a').write_bytes(os.urandom(3 << 20))
+    f = tmp_path / 'kassette-h-20261226-020000-v0.0.1.kbak'
+    ab.creer(str(f), appli='kassette', version=kassette.__version__, hote='h', phrase=PHRASE, dossier=str(src))
+    u = env.post('/api/v1/appbackup/upload?name=' + f.name, content=f.read_bytes())
+    assert u.status_code == 200 and u.json()['size'] > 3 << 20, u.text
+    txt = env.post('/api/v1/config/file/export', json={}).text + '# commentaire\n' * 100_000
+    for route, plus in (('preview', {}), ('apply', {'sections': ['libraries'], 'reauth_password': PW})):
+        x = env.post('/api/v1/config/file/' + route, json={'content': txt, **plus})
+        assert x.status_code == 200, x.text
+    assert env.post('/api/v1/settings', json={'x': 'a' * (2 << 20)}).status_code == 413

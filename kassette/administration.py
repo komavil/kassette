@@ -66,6 +66,8 @@ class Administration(Socle):
         self.moteur = Moteur(os.environ.get('KASSETTE_SOCLE_SOCK', ''))
         self.alertes.verifier, self.alertes.rapport_texte = self.problemes, self.rapport
         self.journaux.paquet_supplement = self.paquet
+        # fichiers et textes de plus de 1 Mio (ksocle.corps) ; une sauvegarde est bornée par sa route
+        self.envois.update({'/api/v1/appbackup/upload': None, '/api/v1/config/file/preview': 8 << 20, '/api/v1/config/file/apply': 8 << 20})
         self.regles += [(None, '/api/v1/libraries', 'reader')]          # le rôle exact est contrôlé par chaque route
         self.publiques |= {'/api/v1/health', '/api/v1/openapi.json',
                            # assistant du premier démarrage : ces routes contrôlent elles-mêmes la session d'enrôlement

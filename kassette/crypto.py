@@ -1,6 +1,6 @@
 """Secrets CHAP et chiffrement de ceux d'un fichier de configuration.
 
-Chiffrement des secrets : phrase de passe (12 caractères au moins) → scrypt N=2^15 r=8 p=1 → clé AES-256-GCM,
+Chiffrement des secrets : phrase de passe (12 caractères au moins) → scrypt N=2^15 r=8 p=3 (p=1 encore lu) → clé AES-256-GCM,
 AAD « kassette-config-file-1 » (même construction que kstore).
 """
 from __future__ import annotations
@@ -20,10 +20,10 @@ def chap_secret() -> str:
     return base64.b64encode(os.urandom(12)).decode()
 
 
-def _key(passphrase: str, salt: bytes) -> bytes:
+def _key(passphrase: str, salt: bytes, kdf: str = 'scrypt-n15-r8-p3') -> bytes:
     if len(passphrase) < 12:
         raise ValueError('passphrase: 12 characters at least')
-    return hashlib.scrypt(passphrase.encode(), salt=salt, n=2 ** 15, r=8, p=1, maxmem=64 << 20, dklen=32)
+    return hashlib.scrypt(passphrase.encode(), salt=salt, n=2 ** 15, r=8, p=int(kdf[-1]), maxmem=64 << 20, dklen=32)
 
 
 def encrypt_secrets(sec: Secrets, passphrase: str, salt: bytes | None = None,
@@ -45,7 +45,7 @@ def decrypt_secrets(enc: EncryptedSecrets | None, passphrase: str | None) -> Sec
     if not passphrase:
         raise ValueError('the file holds encrypted secrets: passphrase required')
     try:
-        raw = AESGCM(_key(passphrase, base64.b64decode(enc.salt))).decrypt(
+        raw = AESGCM(_key(passphrase, base64.b64decode(enc.salt), enc.kdf)).decrypt(
             base64.b64decode(enc.nonce), base64.b64decode(enc.ct), AAD)
     except InvalidTag:
         raise ValueError('wrong passphrase or altered secrets') from None

@@ -19,6 +19,10 @@ mkdir -p /etc/modules-load.d
 printf 'target_core_user\ntcm_loop\niscsi_target_mod\n' > /etc/modules-load.d/kassette.conf
 # mhvtl-fabrics est le seul auteur de la configuration LIO
 systemctl mask rtslib-fb-targetctl.service
+# mhVTL démarre par mhvtl.target : l'ancien script ne sert qu'à faire parler systemd à chaque démarrage
+rm -f /etc/init.d/mhvtl /etc/rc?.d/[SK][0-9][0-9]mhvtl
+# dossier que la cible du noyau ouvre à son chargement (« db_root: cannot open »)
+mkdir -p /etc/target
 # unités communes (service, moteur root, configuration, coupure sur faille) fabriquées par ksocle : la commande rend celles à activer
 UNITES="$(kassette-ctl unites /etc/systemd/system)"
 systemctl enable $UNITES nftables.service kassette-agent.service kassette-bandotheque.service kassette-libraries.service mhvtl.target

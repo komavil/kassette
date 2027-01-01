@@ -80,6 +80,12 @@ def test_comptes_a_identifiants_fixes():
     assert b.index('systemd-sysusers /usr/lib/sysusers.d/00-kassette.conf') < b.index('apt-get install')        # avant les comptes des paquets
 
 
+def test_demarrage_sans_message_de_mhvtl_ni_de_la_cible():
+    """Ancien script de mhVTL retiré de l'image, dossier de la cible iSCSI du noyau présent."""
+    c = (APPLIANCE / 'configurer-systeme.sh').read_text()
+    assert 'rm -f /etc/init.d/mhvtl' in c and 'mkdir -p /etc/target\n' in c
+
+
 def test_repris_du_socle_declares():
     r = [x for x in (APPLIANCE / 'socle/repris').read_text().splitlines() if x and not x.startswith('#')]
     assert r == ['/etc/issue', '/etc/nftables.conf', '+/usr/lib/udev/rules.d/60-mt-st.rules', '+/etc/pam.d/samba',

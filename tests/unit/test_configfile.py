@@ -2,7 +2,7 @@ import pytest
 import yaml
 
 from kassette import configfile, crypto
-from kassette.model import Cartridge, Config, Initiator, Library, Secrets
+from kassette.model import EncryptedSecrets, Cartridge, Config, Initiator, Library, Secrets
 
 PASS = 'phrase-de-passe-de-test'
 
@@ -78,3 +78,18 @@ def test_vector_is_stable():
     e = crypto.encrypt_secrets(s, PASS, salt=b'\0' * 16, nonce=b'\1' * 12)
     assert crypto.decrypt_secrets(e, PASS) == s
     assert e.ct == crypto.encrypt_secrets(s, PASS, salt=b'\0' * 16, nonce=b'\1' * 12).ct
+
+
+def test_secrets_des_deux_formats():
+    """Fichier d'avant (p=1) encore lu ; un fichier neuf est chiffré avec p=3."""
+    import base64
+    import hashlib
+    import json
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    s, sel, nonce, phrase = Secrets(chap={'10/iqn.1993-08.org.debian:01:abc': crypto.chap_secret()}), b's' * 16, b'n' * 12, 'phrase de passe longue'
+    assert crypto.encrypt_secrets(s, phrase).kdf == 'scrypt-n15-r8-p3'
+    cle = hashlib.scrypt(phrase.encode(), salt=sel, n=2 ** 15, r=8, p=1, maxmem=64 << 20, dklen=32)
+    b = lambda x: base64.b64encode(x).decode()  # noqa: E731
+    e = EncryptedSecrets(kdf='scrypt-n15-r8-p1', salt=b(sel), nonce=b(nonce), ct=b(AESGCM(cle).encrypt(
+        nonce, json.dumps(s.model_dump(exclude_none=True)).encode(), crypto.AAD)))
+    assert crypto.decrypt_secrets(e, phrase) == s

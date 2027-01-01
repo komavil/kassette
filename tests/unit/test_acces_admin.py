@@ -75,12 +75,12 @@ def test_profil(api):
     assert api.post('/api/v1/me/password', json={'current': MDP, **corps}).status_code == 200
     connecter(api, 'kassette-admin', nouveau)
     # activation depuis le profil, puis désactivation avec un code valide
-    d = api.post('/api/v1/me/totp/start').json()
+    d = api.post('/api/v1/me/totp/start', json={'password': nouveau}).json()
     assert '<svg' in d['qr_svg']
-    r = api.post('/api/v1/me/totp/enable', json={'code': code(d['totp_secret'])})
+    r = api.post('/api/v1/me/totp/enable', json={'code': code(d['totp_secret']), 'password': nouveau})
     assert r.json()['key'] == 'totp.active'
     assert api.get('/api/v1/me').json()['totp'] in (True, 'on')
-    r = api.post('/api/v1/me/totp/disable', json={'code': code(d['totp_secret'], 30)})
+    r = api.post('/api/v1/me/totp/disable', json={'code': code(d['totp_secret'], 30), 'password': nouveau})
     assert r.json()['key'] == 'totp.desactive'
     assert api.get('/api/v1/me').json()['totp'] in (False, 'off')
 

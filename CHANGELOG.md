@@ -18,3 +18,5 @@ First public version.
 - **Languages**: English, French
 - **Restores and updates** never interrupted by a requested restart
 - **Console**: short home screen, one language at a time
+- **Active Directory**: give groups by account name or full DN
+- **Keycloak**: a session lasts 4 hours at most

@@ -144,7 +144,7 @@ class Library(Strict):
 
 
 class EncryptedSecrets(Strict):
-    kdf: Literal['scrypt-n15-r8-p1'] = 'scrypt-n15-r8-p1'
+    kdf: Literal['scrypt-n15-r8-p1', 'scrypt-n15-r8-p3'] = 'scrypt-n15-r8-p3'      # p1 : encore lu
     salt: str
     nonce: str
     ct: str

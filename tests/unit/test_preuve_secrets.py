@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Ce qui emporte les secrets ou ouvre un accès : ni un jeton d'API, ni une session volée (cookie sans mot de passe ni code)."""
 import pytest
-from conftest import MDP, SECRET, code, comptes, journal, moteur, ouvrir
+from conftest import MDP, code, comptes, journal, moteur, ouvrir
 from fastapi.testclient import TestClient
 
 from kassette import configfile
@@ -50,8 +50,10 @@ def test_export_avec_secrets(c):
 
 def test_export_avec_secrets_code_totp(c):
     """Compte à double authentification : le code convient."""
-    c.socle.stock.ecrire("UPDATE socle_comptes SET totp_secret=?, totp_etat='on' WHERE utilisateur='kassette-admin'", (SECRET,))
-    r = c.post('/api/v1/config/file/export', json={'passphrase': PHRASE, 'reauth_password': code()})
+    d = c.post('/api/v1/me/totp/start', json={'password': MDP}).json()
+    r = c.post('/api/v1/me/totp/enable', json={'code': code(d['totp_secret']), 'password': MDP})
+    assert r.status_code == 200, r.text
+    r = c.post('/api/v1/config/file/export', json={'passphrase': PHRASE, 'reauth_password': code(d['totp_secret'], 30)})
     assert r.status_code == 200, r.text
 
 

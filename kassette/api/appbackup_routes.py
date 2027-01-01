@@ -3,6 +3,7 @@
 premier démarrage (/api/v1/setup/restore/…, session d'enrôlement ouverte avec le code affiché sur la console)."""
 from __future__ import annotations
 
+import contextlib
 import os
 
 from fastapi import APIRouter, Body, Depends, Request
@@ -203,6 +204,18 @@ def _enrolement(request: Request, session: str | None):
     return acces
 
 
+@contextlib.contextmanager
+def _essai_phrase(acces, request: Request):
+    """Essai compté avant le calcul (demandes lancées ensemble comprises), rendu si la phrase de passe est bonne."""
+    with acces.essai(ip(request)) as e:
+        try:
+            yield
+        except ab.ErreurSauvegarde as x:
+            if x.code == 'phrase':
+                acces.echec(ip(request), 'setup', 'setup', 'restore', essai=e)
+            raise
+
+
 @router.post('/api/v1/setup/restore/upload')
 async def setup_upload(request: Request, name: str, session: str):
     _enrolement(request, session)
@@ -238,18 +251,15 @@ def _setup_chemin(body: SetupSource) -> str:
 @router.post('/api/v1/setup/restore/preview')
 def setup_preview(body: SetupSource, request: Request):
     acces = _enrolement(request, body.session)
-    try:
+    with _essai_phrase(acces, request):
         return svc.apercu(_setup_chemin(body), body.passphrase)
-    except ab.ErreurSauvegarde as e:
-        if e.code == 'phrase':
-            acces.echec(ip(request), 'setup', 'setup', 'restore')
-        raise
 
 
 @router.post('/api/v1/setup/restore/apply')
 def setup_apply(body: SetupSource, request: Request):
-    _enrolement(request, body.session)
-    return svc.restaurer(_setup_chemin(body), body.passphrase, 'setup', ip(request), request.app.state.socle)
+    acces = _enrolement(request, body.session)
+    with _essai_phrase(acces, request):
+        return svc.restaurer(_setup_chemin(body), body.passphrase, 'setup', ip(request), request.app.state.socle)
 
 
 # étape « Sauvegarde » : après la création de l'administrateur, avec la session de l'assistant (pas de cookie de connexion)
