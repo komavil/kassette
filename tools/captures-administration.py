@@ -342,7 +342,7 @@ def main():
                 return bilan()
             url = 'http://localhost:19147'
             socle, srv = instance(os.path.join(TMP, 'a'), 19147)
-            for langue, theme, large in (('fr', 'sombre', 1440), ('en', 'clair', 1440), ('fr', 'clair', 390), ('en', 'sombre', 390)):
+            for langue, theme, large in (('fr', 'sombre', 1440), ('en', 'clair', 1440), ('en', 'sombre', 1440), ('fr', 'clair', 390), ('en', 'sombre', 390)):
                 nav = Nav(b, url, langue, theme, large)
                 nav.connexion()
                 nav.ecrans()
@@ -379,6 +379,10 @@ def bilan():
         for f in sorted(glob.glob(d + '/*.png')):
             nom, theme, langue = os.path.basename(f)[:-4].rsplit('-', 2)
             shutil.copyfile(os.path.join(OUT, f"{IMAGES_DOC.get(nom, nom)}-{langue}-{'sombre' if theme == 'dark' else 'clair'}.png"), f)
+            if nom == 'robot':                   # page d'accueil du dépôt : vue du robot seule, lisible
+                from PIL import Image
+                i = Image.open(f)
+                i.crop((0, 0, i.width, min(i.height, 1040))).save(f, optimize=True)
     print(f'{len(glob.glob(OUT + "/*.png"))} captures dans {OUT} ; {len(echecs)} écart(s)')
     return 1 if echecs else 0
 

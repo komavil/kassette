@@ -8,7 +8,7 @@
 **A virtual LTO tape library**: your backup software thinks it talks to real tapes. For testing and training.
 Version 0.0.1-alpha. *[Français](README.fr.md)*
 
-![Robot view](docs/screenshots/robot-light-en.png)
+![Robot view](docs/screenshots/robot-dark-en.png)
 
 ## Install
 
