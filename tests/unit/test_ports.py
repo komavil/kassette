@@ -1,6 +1,7 @@
 """Ports : la source unique (tools/docs/ports_data.py) suit le pare-feu livré et le code ; fichiers générés à jour
 (contrôles du rendu : tools/docs/test_ports_schemas.py, composant commun)."""
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,13 +29,17 @@ def test_port_par_defaut_de_l_interface():
     assert 'tcp dport 443 redirect to :8443' in nft and FLOWS['https']['port'] == '443'
 
 
-def test_fichiers_generes_a_jour():
-    st = RACINE / 'kassette' / 'api' / 'static'
-    gen = [RACINE / 'docs' / 'ports.md', RACINE / 'docs' / 'ports.en.md', RACINE / 'docs' / 'ports.html',
-           st / 'ports-data.js', st / 'ports.css'] + sorted((RACINE / 'docs' / 'images').glob('ports-*.svg'))
-    avant = [p.read_bytes() for p in gen]
-    subprocess.run([sys.executable, str(RACINE / 'tools' / 'docs' / 'schema-ports.py')], check=True, capture_output=True)
-    assert [p.read_bytes() for p in gen] == avant, 'lancer tools/docs/schema-ports.py'
+def test_fichiers_generes_a_jour(tmp_path):
+    # régénérés dans une copie : le dépôt n'est jamais modifié par un essai
+    shutil.copytree(RACINE / 'kassette', tmp_path / 'kassette', ignore=shutil.ignore_patterns('__pycache__'), copy_function=shutil.copyfile)
+    shutil.copytree(RACINE / 'tools' / 'docs', tmp_path / 'tools' / 'docs', ignore=shutil.ignore_patterns('__pycache__'), copy_function=shutil.copyfile)
+    (tmp_path / 'docs' / 'images').mkdir(parents=True)
+    r = subprocess.run([sys.executable, '-B', str(tmp_path / 'tools' / 'docs' / 'schema-ports.py')], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    gen = r.stdout.split()
+    assert len(gen) >= 11
+    for f in gen:
+        assert (tmp_path / f).read_bytes() == (RACINE / f).read_bytes(), f'{f} : lancer tools/docs/schema-ports.py'
 
 
 def test_interface_charge_la_section_commune():

@@ -99,6 +99,8 @@ def controle_html():
 def controle_schemas():
     # la section Ports (ports-data.js, docs/ports.html) a ses textes FR / EN par langue : contrôlée par tools/docs/test_ports_schemas.py
     for p in (STATIC / 'schema.js', RACINE / 'docs' / 'kassette-schemas.html'):
+        if not p.exists():          # page de travail, absente de la copie publique
+            continue
         src = p.read_text(encoding='utf-8').replace('\\"', '"')
         for m in re.finditer(r'<(text|tspan|h2|span|option)\b([^>]*)>([^<]*)<', src):
             attrs, texte = m.group(2), m.group(3).strip()

@@ -1,0 +1,136 @@
+# Exemple de fichier de configuration kassette (format kassette-config, version 1).
+# Schéma : docs/kassette-config.schema.json. Secrets CHAP chiffrés avec la phrase de passe « exemple-phrase-de-passe ».
+# Valeurs fictives (192.0.2.0/24).
+format: kassette-config
+version: 1
+meta:
+  comment: 'example: two libraries (Veeam on Windows, Bareos on Linux)'
+  exported_at: '2026-12-25T09:08:51+00:00'
+  exported_from: kassette-exemple
+  kassette_version: 0.0.1-alpha
+iscsi:
+  portals:
+  - 192.0.2.20:3260
+  allowed_networks:
+  - 192.0.2.0/24
+libraries:
+- id: 10
+  name: veeam
+  profile: ibm
+  generation: LTO9
+  drives: 2
+  slots: 40
+  map_slots: 4
+  capacity_mb: 102400
+  compression: zstd
+  serial: KSEXAM1
+  cartridges:
+  - barcode: VEE001L9
+    slot: 1
+    type: data
+  - barcode: VEE002L9
+    slot: 2
+    type: data
+  - barcode: VEE003L9
+    slot: 3
+    type: data
+  - barcode: VEE004L9
+    slot: 4
+    type: data
+  - barcode: VEE005L9
+    slot: 5
+    type: data
+  - barcode: VEE006L9
+    slot: 6
+    type: data
+  - barcode: VEE007L9
+    slot: 7
+    type: data
+  - barcode: VEE008L9
+    slot: 8
+    type: data
+  - barcode: VEE009L9
+    slot: 9
+    type: data
+  - barcode: VEE010L9
+    slot: 10
+    type: data
+  - barcode: VEE011L9
+    slot: 11
+    type: data
+  - barcode: VEE012L9
+    slot: 12
+    type: data
+  - barcode: VEE013L9
+    slot: 13
+    type: data
+  - barcode: VEE014L9
+    slot: 14
+    type: data
+  - barcode: VEE015L9
+    slot: 15
+    type: data
+  - barcode: VEE016L9
+    slot: 16
+    type: data
+  - barcode: VEE017L9
+    slot: 17
+    type: data
+  - barcode: VEE018L9
+    slot: 18
+    type: data
+  - barcode: VEE019L9
+    slot: 19
+    type: data
+  - barcode: VEE020L9
+    slot: 20
+    type: data
+  - barcode: CLN001CU
+    slot: 40
+    type: clean
+  initiators:
+  - iqn: iqn.1991-05.com.microsoft:veeam-01.example.lan
+    chap_user: veeam-01
+    comment: Veeam B&R tape server
+  demo_mode: false
+- id: 20
+  name: bareos
+  profile: generic
+  generation: LTO8
+  drives: 1
+  slots: 12
+  map_slots: 2
+  capacity_mb: 20480
+  compression: lz4
+  serial: KSEXAM2
+  cartridges:
+  - barcode: BAR001L8
+    slot: 1
+    type: data
+  - barcode: BAR002L8
+    slot: 2
+    type: data
+  - barcode: BAR003L8
+    slot: 3
+    type: data
+  - barcode: BAR004L8
+    slot: 4
+    type: data
+  - barcode: BAR005L8
+    slot: 5
+    type: data
+  - barcode: BAR006L8
+    slot: 6
+    type: data
+  - barcode: BAR100LY
+    type: worm
+  initiators:
+  - iqn: iqn.1993-08.org.debian:01:bareos-sd
+    chap_user: bareos-sd
+    comment: ''
+  demo_mode: false
+secrets:
+  kdf: scrypt-n15-r8-p1
+  salt: JAmcHb5weCEb7+DSs2naEw==
+  nonce: vxvkMgAG1wFCWptC
+  ct: weaJ3BZTnoVS4OxNZujjX+CHn8su8/TwP6WzvArkIl2adx0e6GBUXlc+UbBpaHepe43LNc0pvu81CKeSkTZULmZk5Q79d+ZIW13Ll6yxuvbNrOZ7/v73pMZxriMYSoYxUp84Gmz+lU+JUyKC86JE0XiDBjQfNBEoEXI3UUmnaN9+7/N1LJkxDVpSIBrqFtUXUAsbDjwuDNyFgmL6WuJ9jPX4
