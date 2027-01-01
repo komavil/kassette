@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.0.1-alpha
+
+First public version.
+
+- **Libraries**: IBM TS3500 or generic, LTO-5 to LTO-10
+- **Cartridges** with barcodes: data, WORM, cleaning
+- **iSCSI export**, password protected (CHAP)
+- **Robot view**, live, with import/export door
+- **SCSI command log**
+- **Alerts** by e-mail
+- **Sign-in**: local accounts, two-factor codes, Active Directory, Keycloak
+- **Backup**, encrypted, by hand or scheduled
+- **Updates** from the interface
+- **Theme**: light or dark
+- **Languages**: English, French

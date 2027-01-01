@@ -1,0 +1,37 @@
+{
+ "appli": "kassette",
+ "label": "KASSET",
+ "logo": [
+  "../../docs/logo/kassette-icone.svg",
+  "../../docs/logo/kassette-clair.svg",
+  "../../docs/logo/kassette-sombre.svg"
+ ],
+ "plus": [
+  {
+   "cle": "config",
+   "motif": "^[A-Za-z0-9+/=\\s]{1,4000000}$",
+   "fr": "Fichier de configuration (base64)",
+   "en": "Configuration file (base64)",
+   "aide_fr": "Fichier kassette-config encodé en base64 : bibliothèques, cartouches et export iSCSI.",
+   "aide_en": "kassette-config file, base64-encoded: libraries, cartridges and iSCSI export."
+  },
+  {
+   "cle": "config_url",
+   "motif": "^https://[^\\s\\x00-\\x1f]{1,2040}$",
+   "fr": "URL du fichier de configuration",
+   "en": "Configuration file URL",
+   "exemple": "https://serveur.exemple.local/kassette.yaml",
+   "aide_fr": "Fichier kassette-config téléchargé à la première mise en service.",
+   "aide_en": "kassette-config file downloaded at first start."
+  },
+  {
+   "cle": "passphrase",
+   "motif": "^[^\\x00-\\x1f]{1,1024}$",
+   "secret": true,
+   "fr": "Phrase de passe des secrets",
+   "en": "Secrets passphrase",
+   "aide_fr": "Déchiffre la section « secrets » du fichier de configuration.",
+   "aide_en": "Decrypts the \"secrets\" section of the configuration file."
+  }
+ ]
+}

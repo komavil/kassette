@@ -1,0 +1,3 @@
+#!/bin/sh
+# Commandes root de kassette : moteur commun (ksocle.appliance), déclaration de kassette dans /usr/lib/kassette-socle.
+PYTHONPATH=/usr/lib/kassette-socle:/usr/lib/kassette/kassette/_vendor exec /usr/bin/python3 -B -P -s -m ksocle.appliance kassette_socle "$@"

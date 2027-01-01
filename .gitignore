@@ -1,0 +1,12 @@
+build/
+dist/*.ova
+.local/
+__pycache__/
+*.pyc
+dist/*.sha256
+dist/
+# clés privées : jamais dans le dépôt
+*-signing-secret.asc
+*secret*.asc
+*.key
+secring.*

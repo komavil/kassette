@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=kassette : démons des bibliothèques et export iSCSI (sans effet s'ils tournent déjà)
+After=kassette-bandotheque.service mhvtl.target mhvtl-fabrics.service
+Requires=kassette-bandotheque.service
+Wants=mhvtl.target
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/usr/lib/kassette
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -P -s -m kassette.agent.demarrage bibliotheques
+RemainAfterExit=yes
+TimeoutStartSec=420
+
+[Install]
+WantedBy=multi-user.target

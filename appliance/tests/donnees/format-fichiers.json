@@ -1,0 +1,43 @@
+{
+ "config.json": [
+  "format",
+  "iscsi",
+  "iscsi.allowed_networks",
+  "iscsi.base_name",
+  "iscsi.portals",
+  "libraries",
+  "libraries.capacity_mb",
+  "libraries.cartridges",
+  "libraries.cartridges.barcode",
+  "libraries.cartridges.slot",
+  "libraries.cartridges.type",
+  "libraries.compression",
+  "libraries.demo_mode",
+  "libraries.drives",
+  "libraries.generation",
+  "libraries.id",
+  "libraries.initiators",
+  "libraries.initiators.chap_user",
+  "libraries.initiators.comment",
+  "libraries.initiators.iqn",
+  "libraries.map_slots",
+  "libraries.name",
+  "libraries.profile",
+  "libraries.serial",
+  "libraries.slots",
+  "meta",
+  "meta.comment",
+  "meta.exported_at",
+  "meta.exported_from",
+  "meta.kassette_version",
+  "secrets",
+  "secrets.ct",
+  "secrets.kdf",
+  "secrets.nonce",
+  "secrets.salt",
+  "version"
+ ],
+ "secrets.json": [
+  "chap"
+ ]
+}

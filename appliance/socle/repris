@@ -1,0 +1,10 @@
+# Fichiers du socle que l'image de kassette remplace (un chemin par ligne). L'empreinte de chacun est inscrite au
+# manifeste : un socle qui les change demande une image de kassette reconstruite.
+/etc/issue
+/etc/nftables.conf
+# Ajouts sensibles, déclarés un par un (« + ») : règles udev (lecteurs de bande) et PAM (client SMB) des paquets Debian,
+# générateur d'unités de mhVTL. Aucun fichier setuid (configurer-systeme.sh).
+# Liste comparée aux paquets par socle-immuable/outils/simuler-paquets.py --repris ; un ajout non déclaré arrête la construction.
++/usr/lib/udev/rules.d/60-mt-st.rules
++/etc/pam.d/samba
++/usr/lib/systemd/system-generators/mhvtl-device-conf-generator

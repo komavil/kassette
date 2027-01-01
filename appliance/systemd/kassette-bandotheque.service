@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Avant mhVTL, à chaque démarrage : ses fichiers sont refaits depuis les données du service, accès des clients limité à la version
+# signée. En échec : mhvtl-fabrics ne démarre pas, rien n'est exporté ; l'interface reste joignable.
+[Unit]
+Description=kassette : fichiers de mhVTL et export limité à la configuration signée
+After=local-fs.target kassette-premier.service
+Wants=kassette-premier.service
+Before=mhvtl.target mhvtl-fabrics.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/kassette-ctl bandotheque
+RemainAfterExit=yes
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target
