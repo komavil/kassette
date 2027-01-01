@@ -8,7 +8,6 @@ from __future__ import annotations
 import base64
 import importlib
 import json
-import os
 import re
 import shlex
 import subprocess
@@ -347,91 +346,6 @@ def test_moteur_des_bandes_muet_rien_n_est_coupe(voie, agent, monkeypatch, tmp_p
         assert v.crochet(['verifier', x]) != 0 and v.crochet(['avant', x]) != 0
     with pytest.raises(OSError):
         bandes.repond()
-
-
-# ============================================================================================== certificat, extinction
-@pytest.fixture
-def mc(env, monkeypatch):  # noqa: F811
-    m = env[0]
-    faux, ordres = m._run, []
-    monkeypatch.setattr(m, '_run', lambda cmd, timeout=60, entree=None, brut=False: subprocess.run(cmd, input=entree, text=True, capture_output=True)
-                        if cmd[0] == 'openssl' else (ordres.append(cmd), faux(cmd, timeout, entree, brut))[1])
-    for f in ('lchown', 'chown'):                                      # le moteur est root ; pas les essais
-        monkeypatch.setattr(os, f, lambda p, u, g: None)
-    monkeypatch.setattr(m, 'GID', os.getgid())
-    monkeypatch.setattr(m, 'banniere', lambda *a, **k: ordres.append('bannière'))
-    signer(m, {'identite': IDENTITE})
-    os.makedirs(m.TLS, exist_ok=True)
-    k = importlib.import_module('kassette_socle.machine')
-    k.ordres = ordres
-    return k, m
-
-
-def paire(d, nom):
-    subprocess.run(['openssl', 'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2', '-subj', f'/CN={nom}',
-                    '-keyout', d / f'{nom}.k', '-out', d / f'{nom}.c'], check=True, capture_output=True)
-    return {'certificat': (d / f'{nom}.c').read_text(), 'cle': (d / f'{nom}.k').read_text()}
-
-
-def test_certificat_importe(mc, tmp_path):
-    k, m = mc
-    a, b = paire(tmp_path, 'a'), paire(tmp_path, 'b')
-    assert k.op('certificat_reprendre', a, None) == {'change': True} and 'bannière' in k.ordres
-    tls = Path(m.TLS)
-    assert (tls / 'cert.pem').read_text() == a['certificat'] and (tls / 'key.pem').read_text() == a['cle']
-    assert (tls / 'key.pem').stat().st_mode & 0o777 == 0o640
-    assert k.op('certificat_reprendre', a, None) == {'change': False}
-    for mauvais, e in (({**a, 'cle': b['cle']}, m.Refus), ({**a, 'cle': 'x'}, m.Refus), ({**a, 'cle': 3}, ValueError), ({}, ValueError),
-                       ({**a, 'certificat': 'x' * 200_000}, ValueError)):
-        with pytest.raises(e):
-            k.op('certificat_reprendre', mauvais, None)
-    assert (tls / 'cert.pem').read_text() == a['certificat']
-
-
-def test_certificat_jamais_au_travers_d_un_lien(mc, tmp_path):
-    """Dossier du certificat sur le disque de données : un lien posé machine éteinte n'est jamais suivi."""
-    k, m = mc
-    cible = tmp_path / 'cible'
-    cible.write_text('de root')
-    for n in ('cert.pem', 'key.pem'):
-        (Path(m.TLS) / n).symlink_to(cible)
-    a = paire(tmp_path, 'a')
-    k.op('certificat_reprendre', a, None)
-    assert cible.read_text() == 'de root' and not (Path(m.TLS) / 'key.pem').is_symlink() and (Path(m.TLS) / 'key.pem').read_text() == a['cle']
-
-
-def test_certificat_refait_confirme_ou_ancien_garde(mc, tmp_path, monkeypatch):
-    k, m = mc
-    k.op('certificat_reprendre', paire(tmp_path, 'a'), None)
-    avant = (Path(m.TLS) / 'cert.pem').read_text()
-
-    def non(a, quoi):
-        raise m.Refus(quoi)
-    with pytest.raises(m.Refus):
-        k.op('certificat_refaire', {}, non)
-    with monkeypatch.context() as x:
-        x.setattr(m, 'certificat', lambda noms: 1 / 0)
-        with pytest.raises(ZeroDivisionError):
-            k.op('certificat_refaire', {}, lambda *a: 'adm')
-    assert (Path(m.TLS) / 'cert.pem').read_text() == avant and (Path(m.TLS) / 'key.pem').exists()
-    assert k.op('certificat_refaire', {}, lambda *a: 'adm') == {'change': True} and (Path(m.TLS) / 'cert.pem').read_text() != avant
-
-
-def test_extinction_confirmee(mc, monkeypatch):
-    k, m = mc
-
-    def non(a, quoi):
-        raise m.Refus(quoi)
-    with pytest.raises(m.Refus):
-        k.op('eteindre', {'forcer': True}, non)
-    monkeypatch.setattr(m, 'operations_en_cours', lambda: ['sauvegarde en cours'])
-    for f in ({}, {'forcer': 'oui'}):
-        with pytest.raises(m.Refus, match='sauvegarde en cours'):
-            k.op('eteindre', f, lambda *a: 'adm')
-    assert k.op('eteindre', {'forcer': True}, lambda *a: 'adm') == {'extinction': True}
-    monkeypatch.setattr(m, 'operations_en_cours', lambda: [])
-    assert k.op('eteindre', {}, lambda *a: 'adm') == {'extinction': True}
-    assert not [o for o in k.ordres if 'poweroff' in o]                # essais : rien n'est éteint
 
 
 # ============================================================================================== format des données

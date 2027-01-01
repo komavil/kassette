@@ -91,11 +91,15 @@ VOIE = {'attente': {'couche': 'appli', 'nom': 'kassette', 'de': '0.0.1-alpha', '
         'reglages': {'services': True, 'kexec': True}, 'a_prouver': None, 'kexec_materiel': None, 'suivi': None, 'historique': []}
 
 
+CRT = {'sujet': 'CN=kassette-demo', 'emetteur': 'CN=kassette-demo', 'autosigne': True, 'fin': '2029-03-09 08:00:00', 'noms': ['kassette-demo', '192.0.2.20'],
+       'sha256': ':'.join(['1A', 'C9', '5E', '07'] * 8)}
+
+
 def immuable(route, langue):
     """Page Système immuable : réponses inventées, passées par la vraie traduction du moteur root."""
     chemin = route.request.url.split('/api/v1/immuable', 1)[1].split('?')[0]
     corps, action = {'': (ETAT, 'etat'), '/config': (VERSIONS, 'config_liste'), '/maj': ({'etat': 'inactive', 'envoyes': []}, 'maj_statut'),
-                     '/voie': (VOIE, 'voie_etat')}.get(chemin, ([], None))
+                     '/voie': (VOIE, 'voie_etat'), '/certificat': (CRT, 'certificat_lire')}.get(chemin, ([], None))
     if action:
         corps = m.traduire({'ok': True, 'result': corps}, action, langue)['result']
     if chemin == '/config':

@@ -4,7 +4,7 @@
 # socle-immuable/construction/compiler-modules.sh (recette) :
 #   preparer   outils de construction, puis paquets mhvtl (outils, démons) et mhvtl-tcmu (moteur TCMU, export iSCSI)
 #              déposés dans /sortie/paquets
-#   compiler   module mhvtl.ko pour le noyau $KVER (en-têtes $KDIR), déposé dans $SORTIE ; appelé une fois par noyau
+#   compiler   module mhvtl.ko pour le noyau $KVER, déposé dans $SORTIE ; appelé une fois par noyau
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 S=/root/mhvtl
@@ -23,7 +23,8 @@ case "${1:-}" in
     # copie propre du source : aucun objet d'un autre noyau ni du paquet
     rm -rf "$S/noyau"; install -d "$S/noyau"
     tar -C "$S/noyau" --strip-components=1 -xzf "$(ls /source/mhvtl-*.tar.gz | sort -V | tail -1)"
-    make -C "$S/noyau/kernel" V="$KVER" KDIR="$KDIR" mhvtl.ko > "$S/module-$KVER.log" 2>&1 \
+    # config.sh de mhVTL lit les en-têtes communs par le lien « source », voisin de « build » (Debian les livre en deux paquets)
+    make -C "$S/noyau/kernel" V="$KVER" KDIR="/lib/modules/$KVER/build" mhvtl.ko > "$S/module-$KVER.log" 2>&1 \
       || { tail -60 "$S/module-$KVER.log"; exit 1; }
     install -m 0644 "$S/noyau/kernel/mhvtl.ko" "$SORTIE/mhvtl.ko"
     ;;

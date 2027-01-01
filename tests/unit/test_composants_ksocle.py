@@ -62,15 +62,13 @@ def test_ecrans_donnes_a_la_coquille():
     etapes = re.findall(r"\{id: '(\w+)', titre: 'ka\.", APP)
     assert etapes == ['sauvegarde'] and all(e in (RACINE / 'kassette' / 'administration.py').read_text() for e in etapes) and Administration
     # rien de l'ancienne interface d'accès n'est resté à côté de celle du socle
-    assert not re.search(r"askTotp|reauthField|/api/v1/access/(local|tokens|oidc|ad)|/api/v1/auth/login|/api/v1/security|/api/v1/alerts|/api/v1/audit|/api/v1/immuable/(?!propre/certificat_refaire)", APP)
+    assert not re.search(r"askTotp|reauthField|/api/v1/access/(local|tokens|oidc|ad)|/api/v1/auth/login|/api/v1/security|/api/v1/alerts|/api/v1/audit|/api/v1/immuable/", APP)
 
 
 def test_aucune_fonction_perdue():
-    """Secrets CHAP, certificat, extinction, .kbak : gestes sensibles envoyés avec la preuve d'identité ou le mot de passe de l'appliance."""
+    """Secrets CHAP, .kbak (certificat et extinction : page Système immuable commune) : gestes sensibles envoyés avec la preuve d'identité ou le mot de passe de l'appliance."""
     for x in ("(v.passphrase ? preuve : api)('POST', '/api/v1/config/file/export'", "(v.passphrase ? preuve : api)('POST', '/api/v1/appbackup/run'",
-              "preuve('PUT', base + '/settings'", "+ '/chap')", "preuve('PUT', '/api/v1/system/tls'",
-              "actionConfirmee(t('regen_selfsigned'), '/api/v1/immuable/propre/certificat_refaire'",
-              "'/api/v1/system/poweroff', {machine: v.machine.trim(), secret: v.secret, forcer: v.forcer}",
+              "preuve('PUT', base + '/settings'", "+ '/chap')", "href: '#/immuable', text: t('system_immuable')",
               "preuve('POST', '/api/v1/config/file/apply'", "preuve('POST', '/api/v1/appbackup/restore'", "preuve('DELETE', '/api/v1/libraries/'"):
         assert x in APP, x
 

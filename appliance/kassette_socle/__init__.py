@@ -3,8 +3,7 @@
 immuable », mises en service, console) est commun : ksocle.appliance, jamais recopié ici.
 
 Propre à kassette : bibliothèques et export iSCSI, sans aucun secret, dans la configuration signée (listes.py), et les bandes
-qu'un client iSCSI utilise, demandées au moteur des bandes (kassette-agent, root lui aussi) ; certificat HTTPS et extinction
-(machine.py)."""
+qu'un client iSCSI utilise, demandées au moteur des bandes (kassette-agent, root lui aussi)."""
 import json
 import os
 
@@ -29,8 +28,8 @@ def _format():
 
 
 def _op(action: str, a: dict, confirmer):
-    from . import listes, machine
-    return machine.op(action, a, confirmer) if action in machine.ACTIONS else listes.op(action, a, confirmer)
+    from . import listes
+    return listes.op(action, a, confirmer)
 
 
 def _ctl(commande: str, args: list) -> int | None:
@@ -56,7 +55,9 @@ def _sante() -> None:
 declarer(
     nom=NOM, uid=950, depot='komavil/kassette', paquet='kassette', var_donnees='KASSETTE_STATE',
     travaux=_travaux(), format=_format, ctl=_ctl, occupe=_occupe, sante_plus=_sante, unites=('kassette-agent.service',),
-    actions=('listes_comparer', 'listes_enregistrer', 'certificat_reprendre', 'certificat_refaire', 'eteindre'), op=_op, deploiement=_deploiement,
+    actions=('listes_comparer', 'listes_enregistrer'), op=_op, deploiement=_deploiement,
+    ecarts={'soft-reboot': 'le noyau garderait les cibles iSCSI pendant que leurs services seraient arrêtés',
+            'kassette-bandotheque.service': 'l\'arrêter couperait l\'export iSCSI ; laissée en marche'},
     # bibliothèques, cartouches et export vivent avec les données : gardés par une réinitialisation des réglages
     setup_plus=(
         {'cle': 'config', 'motif': r'^[A-Za-z0-9+/=\s]{1,4000000}$', 'secret': False},

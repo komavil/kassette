@@ -40,11 +40,6 @@ def problemes(socle) -> list[dict]:
                         'fr': f'Espace des cartouches : {free:.0%} libre', 'en': f'Cartridge storage: {free:.0%} free'})
     except OSError:
         pass
-    for code, a in sorted(socle.alertes_systeme().items()):
-        fr, en = str(a.get('message') or ''), str(a.get('message_en') or a.get('message') or '')
-        titre = str(a.get('titre') or code)
-        out.append({'id': f'socle-{code}', 'level': 'error' if a.get('niveau') == 'danger' else 'warning',
-                    'fr': f'{titre} : {fr}'[:600], 'en': f'{a.get("titre_en") or titre}: {en}'[:600]})
     pb = appbackup_svc.problem()
     if pb:
         out.append(pb)

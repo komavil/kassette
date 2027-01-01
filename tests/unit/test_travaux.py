@@ -4,7 +4,6 @@ le service, n'en interrompent aucun ; santé."""
 import json
 import threading
 import time
-import types
 
 import pytest
 from conftest import MDP as PW, connecter, moteur, ouvrir
@@ -52,7 +51,7 @@ def test_ordre_annonce_pendant_qu_il_dure(service, monkeypatch):
 def test_ordres_refuses_pendant_la_pause(service):
     service.pause()
     for m, u, corps in (('POST', '/api/v1/libraries', {}), ('PATCH', '/api/v1/libraries/10', {}), ('PUT', '/api/v1/settings', {}),
-                        ('PUT', '/api/v1/system/tls', {}), ('POST', '/api/v1/config/file/apply', {}), ('POST', '/api/v1/appbackup/run', PHRASE)):
+                        ('POST', '/api/v1/config/file/apply', {}), ('POST', '/api/v1/appbackup/run', PHRASE)):
         r = service.request(m, u, json=corps, headers={'X-Langue': 'en'})
         assert r.status_code == 503 and r.headers['Retry-After'] == '60' and 'update is being put' in r.json()['detail'], (u, r.text)
     assert service.annonces() == [] and service.get('/api/v1/status').status_code == 200
@@ -171,17 +170,6 @@ def test_restauration_ne_coupe_aucun_travail(service, monkeypatch, autre):
         assert r.status_code == 409 and 'restore in progress' in r.json()['detail'], r.text
         assert service.annonces() == ['restauration']
     assert service.post('/api/v1/libraries', json={}).status_code == 422
-
-
-def test_certificat_meme_regle(service, monkeypatch):
-    appels = []
-    monkeypatch.setattr(service.socle, 'moteur', types.SimpleNamespace(actif=lambda: True, appeler=lambda a, **k: appels.append(a) or {'change': True}))
-    b = {'cert': '-----BEGIN CERTIFICATE-----\nx', 'key': '-----BEGIN PRIVATE KEY-----\nx', 'reauth_password': PW}
-    with travaux.en_cours('cartouches'):
-        r = service.put('/api/v1/system/tls', json=b)
-        assert r.status_code == 409 and not appels, r.text
-    assert service.put('/api/v1/system/tls', json={**b, 'reauth_password': 'faux'}).status_code == 401 and not appels
-    assert service.put('/api/v1/system/tls', json=b).json() == {'imported': True, 'restart': True} and appels == ['certificat_reprendre']
 
 
 def test_travail_bloque_ne_retient_plus_les_autres(service):

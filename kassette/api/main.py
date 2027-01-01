@@ -518,32 +518,6 @@ def system(user: auth.User = Depends(auth.need('reader'))):
     return {'info': agent.call('system_info'), 'iscsi': store.load_config().iscsi.model_dump(mode='json'), 'version': __version__}
 
 
-class PowerIn(BaseModel):
-    """Confirmation du moteur root : nom de la machine et mot de passe de l'appliance."""
-    machine: str = Field(max_length=253)
-    secret: str = Field(max_length=256)
-    forcer: bool = False                     # interrompt ce qui est en cours
-
-
-def moteur(request: Request):
-    m = request.app.state.socle.moteur
-    if not m.actif():
-        raise HTTPException(404, 'immutable system not active on this machine')
-    return m
-
-
-@routes.post('/api/v1/system/poweroff')
-def system_poweroff(body: PowerIn, request: Request, user: auth.User = Depends(auth.need('admin'))):
-    """Machine éteinte. Redémarrage : page Système immuable."""
-    r = moteur(request).appeler('eteindre', auteur=user, forcer=body.forcer,
-                                confirmation={'machine': body.machine, 'utilisateur': str(user), 'secret': body.secret})
-    try:
-        store.audit(user, 'system.poweroff', {'forcer': True} if body.forcer else {}, ip(request))
-    except Exception as e:  # noqa: BLE001 - base pleine : la machine s'arrête déjà
-        print(f'system.poweroff : audit non écrit ({type(e).__name__} : {e})', flush=True)
-    return r
-
-
 # ---------------------------------------------------------------- Réglages (propres à kassette : export iSCSI)
 
 class SettingsIn(auth.Reauth):
@@ -567,7 +541,7 @@ def settings_put(body: SettingsIn, request: Request, user: auth.User = Depends(a
     return apply(new, user, 'settings.iscsi', new.iscsi.model_dump(mode='json'), request)
 
 
-# ---------------------------------------------------------------- certificat HTTPS (écrit par root)
+# ---------------------------------------------------------------- certificat HTTPS (lecture ; import : page Système immuable)
 
 def tls_info() -> dict:
     try:
@@ -590,24 +564,6 @@ def tls_info() -> dict:
 @routes.get('/api/v1/system/tls')
 def system_tls(user: auth.User = Depends(auth.need('reader'))):
     return tls_info()
-
-
-class TlsIn(Reauth):
-    cert: str = Field(max_length=100_000)
-    key: str = Field(max_length=20_000)
-
-
-@routes.put('/api/v1/system/tls')
-def system_tls_put(body: TlsIn, request: Request, user: auth.User = Depends(auth.need('admin'))):
-    """Certificat importé ; le service est relancé pour le présenter. Certificat autosigné refait : action `certificat_refaire` de la page
-    Système immuable."""
-    m = moteur(request)
-    if '-----BEGIN CERTIFICATE-----' not in body.cert or 'PRIVATE KEY-----' not in body.key:
-        raise HTTPException(422, 'PEM certificate and private key expected')
-    auth.reauth(user, body, request)             # certificat d'un autre : il pourrait lire le mot de passe d'un administrateur
-    r = m.appeler('certificat_reprendre', certificat=body.cert.strip() + '\n', cle=body.key.strip() + '\n')
-    store.audit(user, 'system.tls.import', {}, ip(request))
-    return {'imported': True, 'restart': bool(r.get('change'))}
 
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))       # sources complètes : /usr/lib/kassette dans l'image
@@ -721,7 +677,7 @@ CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src '
 ANNONCES = [(re.compile(m), n) for m, n in (
     (r'/api/v1/libraries(/.*)?|/api/v1/config/file/apply', 'cartouches'),
     (r'/api/v1/appbackup/upload', 'envoi'),
-    (r'/api/v1/(system/tls|settings)', 'systeme'))]
+    (r'/api/v1/settings', 'systeme'))]
 
 
 class Annonces:
@@ -739,7 +695,7 @@ class Annonces:
         if nom is None or qui is None or auth.RANK.get(qui.role, 0) < auth.RANK['operator']:       # la route refusera elle-même
             return await self.suite(scope, receive, send)
         try:
-            fermer = travaux.ouvrir(nom, seul=scope['path'] == '/api/v1/system/tls')      # certificat : service relancé
+            fermer = travaux.ouvrir(nom)
         except Refus as e:
             r = Request(scope)
             return await (await _refus(r, e))(scope, receive, send)

@@ -14,7 +14,6 @@ import sqlite3
 import time
 from pathlib import Path
 
-from fastapi import HTTPException
 from ksocle.admin import Appli, Socle
 from ksocle.admin.scelles import assainir_au_demarrage
 from ksocle.appliance.page import Moteur
@@ -148,15 +147,6 @@ class Administration(Socle):
             return str(e)[:300]
 
     # ------------------------------------------------------------------------------------------ branchements
-    def alertes_systeme(self) -> dict:
-        """Alertes du système immuable, gardées par root ; {} hors appliance ou si le moteur ne répond pas."""
-        if not self.moteur.actif():
-            return {}
-        try:
-            return self.moteur.appeler('alertes') or {}
-        except HTTPException:
-            return {}
-
     def problemes(self) -> list[dict]:
         from .api import etat
         return [{'cle': p['id'], 'niveau': {'warning': 'warn'}.get(p['level'], p['level']), 'code': 'kassette',
@@ -174,7 +164,7 @@ class Administration(Socle):
         """Paquet de support : état et journal des bandes, configuration sans secret."""
         def j(v):
             return json.dumps(v, indent=1, ensure_ascii=False)
-        f = {'config.json': j(store.load_config().model_dump(mode='json', exclude_none=True)), 'alertes.json': j(self.alertes_systeme())}
+        f = {'config.json': j(store.load_config().model_dump(mode='json', exclude_none=True)), 'alertes.json': j(self.alertes.problemes())}
         for nom, op, kw in (('journal.json', 'journal', {'lines': 5000, 'hide_self': False}), ('system.json', 'system_info', {}),
                             ('status.json', 'status', {})):
             try:

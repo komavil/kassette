@@ -15,6 +15,7 @@ from test_acces_scelles import MDP, machine  # noqa: F401
 from test_appliance import IDENTITE, env, module, signer  # noqa: F401
 
 PHRASE = 'phrase-de-passe-exemple'
+SECRET = 'mot-de-passe-de-l-appliance'
 IQN = 'iqn.2024-01.lab.exemple:a'
 DEBUT = '''
 import json, os, sys, threading
@@ -29,6 +30,7 @@ S, out = main.socle, []
 c = TestClient(main.app, headers={'X-Requested-With': 'kassette'}, base_url='https://testserver')
 MDP, PHRASE = sys.argv[1:3]
 ARGS = json.loads(sys.argv[3])
+SECRET = 'mot-de-passe-de-l-appliance'
 
 def entrer(mdp=MDP):
     return c.post('/api/v1/auth/login', json={'username': 'chef', 'password': mdp}).status_code
@@ -125,6 +127,8 @@ def test_restauration_signee_et_scellee(kassette):
 
 
 def test_certificat_importe_par_root(kassette, tmp_path):
+    kassette.machine.m.confirmation_definir(SECRET, 'essai')
+    kassette.machine.m.socle().VERIFICATEUR = kassette.machine.m.verificateur          # comme l'agent root au démarrage
     def paire(nom):
         subprocess.run(['openssl', 'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2', '-subj',
                         f'/CN={nom}', '-keyout', tmp_path / f'{nom}.k', '-out', tmp_path / f'{nom}.c'], check=True, capture_output=True)
@@ -132,17 +136,19 @@ def test_certificat_importe_par_root(kassette, tmp_path):
     (cert, cle), (_, autre) = paire('a'), paire('b')
     r = kassette('''
 assert entrer() == 200
-p = lambda k, **d: c.put('/api/v1/system/tls', json={'cert': ARGS[1], 'key': k, **d})
-out += [p(ARGS[2]).status_code, p(ARGS[3], reauth_password=MDP).status_code]
-r = p(ARGS[2], reauth_password=MDP)
-out += [r.status_code, r.json()]
+m = S.moteur.appeler('config_courante')['config']['identite']['hostname']
+p = lambda k, mdp: c.post('/api/v1/immuable/certificat', json={'certificat': ARGS[1], 'cle': k, 'machine': m, 'secret': mdp})
+out += [p(ARGS[2], 'faux').status_code, p(ARGS[3], SECRET).status_code]
+out += [p(ARGS[2], SECRET).status_code]
 ''', cert, cle, autre)
-    assert r[0] == 401 and r[1] in (400, 409) and r[2:] == [200, {'imported': True, 'restart': True}], r
+    assert r == [409, 409, 200], r
     tls = Path(kassette.machine.m.TLS)
     assert (tls / 'cert.pem').read_text().strip() == cert.strip() and (tls / 'key.pem').stat().st_mode & 0o777 == 0o640
 
 
 def test_extinction_demandee_a_root(kassette):
     """Sans le mot de passe de l'appliance, rien ne s'éteint."""
-    r = kassette("assert entrer() == 200\nr = c.post('/api/v1/system/poweroff', json={'machine': 'kassette-01a', 'secret': 'faux'})\nout += [r.status_code, r.json()]")
+    kassette.machine.m.confirmation_definir(SECRET, 'essai')
+    kassette.machine.m.socle().VERIFICATEUR = kassette.machine.m.verificateur
+    r = kassette("assert entrer() == 200\nr = c.post('/api/v1/immuable/eteindre', json={'machine': 'kassette-01a', 'secret': 'faux'})\nout += [r.status_code, r.json()]")
     assert r[0] in (401, 403, 409), r

@@ -765,7 +765,7 @@
     page(t('nav_settings'), t('settings_help'), f);
   }
 
-  // Système : machine, certificat HTTPS, extinction. Nom, réseau et heure : console de la machine ; redémarrage : page Système immuable
+  // Système : machine, certificat HTTPS (lecture). Nom, réseau et heure : console de la machine ; certificat, redémarrage, extinction : page Système immuable
   async function systemPage() {
     const adm = can('admin');
     const [s, tls, a] = await Promise.all([api('GET', '/api/v1/system'), api('GET', '/api/v1/system/tls'), api('GET', '/api/v1/about')]);
@@ -781,19 +781,8 @@
       [t('issuer_cert'), h('span', {class: 'mono', text: (tls.issuer || '—') + (tls.self_signed ? ' (' + t('self_signed') + ')' : '')})],
       [t('validity'), tls.not_before ? when(tls.not_before) + ' → ' + when(tls.not_after) : null],
       ['SHA-256', h('span', {class: 'mono small', text: tls.sha256 || '—'})], [t('names'), h('span', {class: 'mono', text: (tls.san || []).join(', ')})]]),
-    adm && a.immutable ? h('div', {class: 'actions'},
-      h('button', {class: 'btn', type: 'button', onclick: () => actionConfirmee(t('regen_selfsigned'), '/api/v1/immuable/propre/certificat_refaire')}, t('regen_selfsigned')),
-      h('button', {class: 'btn btn-primary', type: 'button', onclick: () => demander(t('import_cert'), h('div', {}, field(t('cert_pem'), h('textarea', {name: 'cert', rows: 4, required: true})), field(t('key_pem'), h('textarea', {name: 'key', rows: 4, required: true})), h('p', {class: 'muted small', text: t('cert_restart')})),
-        async v => { await preuve('PUT', '/api/v1/system/tls', {cert: v.cert, key: v.key}); toast(t('applied')); })}, t('import_cert'))) : '');
-    const pw = card(t('power'), h('p', {class: 'muted', text: t('power_help')}), h('div', {class: 'bar'}, h('button', {class: 'btn btn-danger', type: 'button', onclick: eteindre}, t('poweroff'))));
-    page(t('system'), null, machine, cert, adm && a.immutable && pw);
-  }
-  // nom de la machine et mot de passe de l'appliance, revérifiés par le moteur root ; travail ou bande en cours : refusé, sauf case cochée
-  function eteindre() {
-    demander(t('poweroff'), h('div', {}, field(t('machine_name'), inp('machine', '', {required: true, autocomplete: 'off', class: 'mono'})),
-      field(t('appliance_password'), inp('secret', '', {type: 'password', required: true, autocomplete: 'current-password'})),
-      h('label', {class: 'check'}, h('input', {type: 'checkbox', name: 'forcer'}), ' ' + t('power_force'))),
-    async v => { await api('POST', '/api/v1/system/poweroff', {machine: v.machine.trim(), secret: v.secret, forcer: v.forcer}); toast(t('applied')); }, true);
+    adm && a.immutable ? h('p', {class: 'small'}, h('a', {href: '#/immuable', text: t('system_immuable')})) : '');
+    page(t('system'), null, machine, cert);
   }
   function kv(rows) {
     const dl = h('dl', {class: 'kv'});

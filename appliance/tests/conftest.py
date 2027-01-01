@@ -16,15 +16,9 @@ sys.path.insert(1, str(RACINE / 'kassette' / '_vendor'))
 
 # chaque essai écarté : ce que kassette fait autrement → l'essai propre qui le contrôle
 SANS_OBJET = {
-    'test_uid_fixe_identique_partout': 'fichier 00-kassette.conf, groupe _ssh fixé aussi → test_comptes_a_identifiants_fixes',
     'test_repris_du_socle': 'règles udev et générateur des paquets de bande → test_repris_du_socle_declares',
     'test_script_de_construction': 'modules de mhVTL construits dans un atelier → test_construction_de_l_image',
     'test_s2_07_noyau_verrouille': 'image à modules noyau → test_modules_du_noyau_signes_par_le_manifeste',
-    'test_services_toutes_les_unites_qui_executent_l_appli': 'kassette-bandotheque laissée en marche → test_unites_remplacees_a_chaud',
-    'test_coupure_surveillee_par_l_appli': 'boucles lancées par ksocle.admin → test_boucles_de_surveillance',
-    'test_taches_de_fond_du_service': 'boucles lancées par ksocle.admin → test_boucles_de_surveillance',
-    'test_declaration_comprise_par_le_socle': 'voie soft-reboot jamais permise → test_voies_permises',
-    'test_appli_deja_malade_pas_de_voie_services': 'voie soft-reboot jamais permise → test_appli_malade_redemarrage_kexec',
 }
 
 
@@ -60,12 +54,7 @@ def _unites_en_marche(request, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def agent(monkeypatch):
-    """kassette-agent remplacé (rien en cours) ; modules de kassette_socle relus avec le moteur de chaque essai."""
-    for x in [x for x in sys.modules if x.startswith('kassette_socle.')]:
-        del sys.modules[x]
-        paquet, nom = sys.modules['kassette_socle'], x.rsplit('.', 1)[1]
-        if hasattr(paquet, nom):
-            delattr(paquet, nom)
+    """kassette-agent remplacé (rien en cours)."""
     d = tempfile.mkdtemp(prefix='ka-')            # chemin court : 107 octets au plus pour une prise
     monkeypatch.setenv('KASSETTE_AGENT_SOCK', f'{d}/a.sock')
     a = Agent(f'{d}/a.sock')

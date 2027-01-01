@@ -13,5 +13,6 @@ First public version.
 - **Sign-in**: local accounts, two-factor codes, Active Directory, Keycloak
 - **Backup**, encrypted, by hand or scheduled
 - **Updates** from the interface
+- **HTTPS certificate**: import your own
 - **Theme**: light or dark
 - **Languages**: English, French
