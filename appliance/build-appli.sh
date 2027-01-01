@@ -232,7 +232,7 @@ echo "== contrôles bloquants de l'image"
 RESTE="$(chroot "$R" dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' | grep -E '^ii +((unattended-upgrades|chrony|ifupdown|gcc|g\+\+|cpp|binutils|make|dpkg-dev|libc6-dev|linux-libc-dev|dkms|build-essential|libtool|autoconf|automake|mhvtl-dkms)(-[0-9.]+)?(-(x86-64|aarch64)-linux-gnu)?|linux-headers(-.*)?)$' || true)"
 [ -z "$RESTE" ] || { echo "paquets interdits dans l'image : $RESTE" >&2; exit 1; }
 for f in /usr/bin/login /usr/bin/sudo /etc/pam.d/login /usr/sbin/kassette-ctl /usr/bin/mhvtl-fabrics /usr/libexec/mhvtl/mhvtl_tcmu_handler \
-         /usr/bin/mtx /usr/bin/smbclient /usr/bin/sftp /usr/bin/sshpass /usr/sbin/nft /usr/sbin/rsyslogd /usr/sbin/ip \
+         /usr/sbin/mtx /usr/bin/smbclient /usr/bin/sftp /usr/bin/sshpass /usr/sbin/nft /usr/sbin/rsyslogd /usr/sbin/ip \
          /usr/lib/kassette/kassette/travaux.json /usr/lib/kassette/LICENSE /usr/lib/kassette/kassette/_vendor/ksocle/appliance/moteur.py \
          /usr/lib/kassette-socle/kassette_socle/__init__.py /usr/lib/kassette-socle/kassette_socle/travaux.json /usr/lib/socle-immuable/socle.py; do
   chroot "$R" test -e "$f" || { echo "image : $f absent" >&2; exit 1; }
