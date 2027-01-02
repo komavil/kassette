@@ -5,6 +5,8 @@
   </picture>
 </h1>
 
+**by [Komavil](https://komavil.eu)** · [GitHub](https://github.com/komavil) · [YouTube](https://www.youtube.com/@komavil)
+
 **A virtual LTO tape library**: your backup software thinks it talks to real tapes. For testing and training.
 Version 0.0.1-alpha. *[Français](README.fr.md)*
 
