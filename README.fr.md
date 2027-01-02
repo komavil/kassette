@@ -5,6 +5,8 @@
   </picture>
 </h1>
 
+**by [Komavil](https://komavil.eu)** · [GitHub](https://github.com/komavil) · [YouTube](https://www.youtube.com/@komavil)
+
 **Une bandothèque LTO virtuelle** : votre logiciel de sauvegarde croit parler à de vraies bandes. Pour les essais et la formation.
 Version 0.0.1-alpha. *[English](README.md)*
 
